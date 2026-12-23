@@ -59,9 +59,4 @@ class OpenAiCompatibleBackend(
     }
 }
 
-/** Local inference adapter. JNI/llama.cpp runtime is added in the next implementation stage. */
-class LocalBackend : AiBackend {
-    override suspend fun reply(messages: List<ChatMessage>): String {
-        throw IllegalStateException("Локальный движок ещё не встроен. Сейчас готовим сборку llama.cpp под Android и загрузку модели для твоего телефона.")
-    }
-}
+// LocalBackend is implemented in LocalLlama.kt.\n
