@@ -13,8 +13,9 @@ set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
 set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(llama_cpp
-    URL https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.2.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
+    GIT_TAG v1.2.0
+    GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(llama_cpp)
 add_library(openstudio_llama SHARED llama_jni.cpp)
