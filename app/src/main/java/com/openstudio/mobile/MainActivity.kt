@@ -54,7 +54,8 @@ private fun OpenStudioApp() {
     var modelProgress by remember { mutableStateOf<Int?>(null) }
     var modelReady by remember { mutableStateOf(LocalModelDownloader(context).modelFile().exists()) }
     var error by remember { mutableStateOf<String?>(null) }
-    val messages = remember { mutableStateListOf<ChatMessage>() }
+    val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(ChatHistory.load(context)) } }
+    LaunchedEffect(messages.size) { ChatHistory.save(context, messages.toList()) }
     val scope = rememberCoroutineScope()
 
     MaterialTheme(colorScheme = darkColorScheme(background = Canvas, surface = Panel, primary = Accent, onBackground = MainText, onSurface = MainText)) {
