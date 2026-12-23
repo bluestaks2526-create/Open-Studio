@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun OpenStudioApp() {
+    val context = LocalContext.current
     var mode by remember { mutableStateOf(AiMode.ONLINE) }
     var draft by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
@@ -83,7 +85,7 @@ private fun OpenStudioApp() {
                         Button(enabled = !modelDownloading && !modelReady, onClick = {
                             modelDownloading = true
                             scope.launch {
-                                try { LocalModelDownloader(applicationContext).download { modelProgress = it }; modelReady = true; error = null }
+                                try { LocalModelDownloader(context).download { modelProgress = it }; modelReady = true; error = null }
                                 catch (e: Exception) { error = e.message ?: "Не удалось загрузить модель." }
                                 finally { modelDownloading = false }
                             }
