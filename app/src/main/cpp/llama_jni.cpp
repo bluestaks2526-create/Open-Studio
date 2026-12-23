@@ -76,10 +76,14 @@ Java_com_openstudio_mobile_LocalLlama_nativeGenerate(JNIEnv * env, jclass, jlong
         return nullptr;
     }
     tokens.resize(static_cast<size_t>(count));
-    auto batch = llama_batch_get_one(tokens.data(), static_cast<int32_t>(tokens.size()));
-    if (llama_decode(runtime->context, batch) != 0) {
-        throwJava(env, "Не удалось обработать запрос локальной моделью.");
-        return nullptr;
+    llama_memory_clear(llama_get_memory(runtime->context), true);
+    for (size_t offset = 0; offset < tokens.size(); offset += 256) {
+        const size_t chunkSize = std::min<size_t>(256, tokens.size() - offset);
+        auto batch = llama_batch_get_one(tokens.data() + offset, static_cast<int32_t>(chunkSize));
+        if (llama_decode(runtime->context, batch) != 0) {
+            throwJava(env, "Не удалось обработать запрос локальной моделью.");
+            return nullptr;
+        }
     }
     auto sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
     llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.7f));
