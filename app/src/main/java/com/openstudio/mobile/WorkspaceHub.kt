@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -127,7 +128,7 @@ fun WorkspaceHubScreen(
                 }, modifier = Modifier.fillMaxWidth()) { Text("Сгенерировать") }
                 imageBitmap?.let { bitmap ->
                     androidx.compose.foundation.Image(
-                        bitmap = androidx.compose.ui.graphics.asImageBitmap(),
+                        bitmap = bitmap.asImageBitmap(),
                         contentDescription = "Сгенерированное изображение",
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )
