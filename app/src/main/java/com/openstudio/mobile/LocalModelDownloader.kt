@@ -14,6 +14,13 @@ class LocalModelDownloader(context: Context) {
     private val appContext = context.applicationContext
     private val manager = appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
+    fun modelFile(): File {
+        val fileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        val directory = appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            ?: File(appContext.filesDir, "downloads")
+        return File(directory, fileName)
+    }
+
     suspend fun download(onProgress: (Int?) -> Unit): File = withContext(Dispatchers.IO) {
         val fileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
         val directory = appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: File(appContext.filesDir, "downloads").apply { mkdirs() }
