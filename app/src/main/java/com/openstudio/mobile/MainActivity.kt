@@ -47,6 +47,9 @@ private fun OpenStudioApp() {
     var model by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var modelDownloading by remember { mutableStateOf(false) }
+    var modelProgress by remember { mutableStateOf<Int?>(null) }
+    var modelReady by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val messages = remember { mutableStateListOf<ChatMessage>() }
     val scope = rememberCoroutineScope()
@@ -68,6 +71,27 @@ private fun OpenStudioApp() {
                 Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     ModeButton("Онлайн", mode == AiMode.ONLINE, Modifier.weight(1f)) { mode = AiMode.ONLINE; error = null }
                     ModeButton("На устройстве", mode == AiMode.LOCAL, Modifier.weight(1f)) { mode = AiMode.LOCAL; error = null }
+                }
+                if (mode == AiMode.LOCAL) {
+                    Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Локальная модель · Qwen 1.5B", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(if (modelReady) "Файл модели загружен. Движок llama.cpp будет следующим этапом." else "Загрузка около 1,1 ГБ. Лучше использовать Wi-Fi и освободить не менее 2 ГБ памяти.", color = Muted, fontSize = 11.sp)
+                        if (modelDownloading && modelProgress != null) {
+                            LinearProgressIndicator(progress = { (modelProgress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
+                            Text("Загрузка: " + modelProgress + "%", color = Muted, fontSize = 11.sp)
+                        }
+                        Button(enabled = !modelDownloading && !modelReady, onClick = {
+                            modelDownloading = true
+                            scope.launch {
+                                try { LocalModelDownloader(applicationContext).download { modelProgress = it }; modelReady = true; error = null }
+                                catch (e: Exception) { error = e.message ?: "Не удалось загрузить модель." }
+                                finally { modelDownloading = false }
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (modelReady) "Модель загружена" else if (modelDownloading) "Загружаем модель…" else "Загрузить локальную модель")
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
                 }
                 if (showSettings) {
                     AlertDialog(
