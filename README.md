@@ -5,18 +5,21 @@ Android app built with Kotlin and Jetpack Compose.
 ## Current implementation
 - Dark chat interface with Online / Local mode switch.
 - Configurable OpenAI-compatible chat-completions endpoint, model name and session-only API key.
-- Online requests are sent over HTTPS.
-- Local backend interface is present, but llama.cpp/JNI inference is not yet integrated.
+- Online requests use HTTPS.
+- Local GGUF model download manager and progress UI.
+- Target model: Qwen2.5-1.5B-Instruct Q4_K_M (about 1.1 GB).
 
-## Planned next steps
-1. Integrate and build llama.cpp for Android arm64-v8a.
-2. Add a model downloader and storage management for a small quantized GGUF model suitable for the target device.
-3. Persist chat history and add secure credential storage.
-4. Test and build a signed APK.
+## Important status
+The GGUF download is implemented, but local text generation is not active yet. The next engineering task is integrating and testing the llama.cpp native runtime (JNI) for Android arm64-v8a and connecting it to LocalBackend. A downloaded model file is not itself an inference engine.
 
-Free online quotas depend on the selected provider and may change. Never commit API keys to this repository.
+The Qwen model is published under Apache-2.0. Official model card: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF. The model card lists Q4_K_M at approximately 1.12 GB. Actual speed and memory use on Redmi Note 12 Pro 4G must be benchmarked on-device.
+
+## Security and cost
+- Free online quotas depend on the selected provider and may change.
+- Never commit API keys to this repository.
+- The API key currently remains in app memory only and is not persisted.
 
 ## Build
-Open in Android Studio, install Android SDK 35 and JDK 17, sync Gradle, then run the `app` configuration.
+Open in Android Studio, install Android SDK 35 and JDK 17, sync Gradle, then run the app configuration.
 
-Application ID: `com.openstudio.mobile`
+Application ID: com.openstudio.mobile
