@@ -45,6 +45,7 @@ private fun OpenStudioApp() {
     var mode by remember { mutableStateOf(AiMode.ONLINE) }
     var draft by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf("Чат") }
     var endpoint by remember { mutableStateOf("https://api.example.com/v1") }
     var model by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
@@ -66,6 +67,16 @@ private fun OpenStudioApp() {
                     }
                     IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, contentDescription = "Настройки", tint = Muted) }
                 }
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    listOf("Чат", "Проекты", "Файлы", "Изображения", "История").forEach { tab ->
+                        TextButton(onClick = { selectedTab = tab }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
+                            Text(tab, color = if (selectedTab == tab) Accent else Muted, fontSize = 9.sp, fontWeight = if (selectedTab == tab) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
+                }
+                if (selectedTab != "Чат") {
+                    WorkspaceHubScreen(selectedTab, messages.toList(), endpoint, apiKey)
+                } else {
                 Spacer(Modifier.height(22.dp))
                 Text("Новый диалог", color = MainText, fontSize = 25.sp, fontWeight = FontWeight.SemiBold)
                 Text("Один чат · два режима работы", color = Muted, fontSize = 13.sp)
@@ -153,6 +164,7 @@ private fun OpenStudioApp() {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(if (mode == AiMode.ONLINE) "ONLINE · совместимый API" else "LOCAL · llama.cpp на устройстве", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
             }
         }
     }
