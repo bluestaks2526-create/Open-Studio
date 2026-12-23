@@ -51,7 +51,7 @@ private fun OpenStudioApp() {
     var busy by remember { mutableStateOf(false) }
     var modelDownloading by remember { mutableStateOf(false) }
     var modelProgress by remember { mutableStateOf<Int?>(null) }
-    var modelReady by remember { mutableStateOf(false) }
+    var modelReady by remember { mutableStateOf(LocalModelDownloader(context).modelFile().exists()) }
     var error by remember { mutableStateOf<String?>(null) }
     val messages = remember { mutableStateListOf<ChatMessage>() }
     val scope = rememberCoroutineScope()
@@ -77,7 +77,7 @@ private fun OpenStudioApp() {
                 if (mode == AiMode.LOCAL) {
                     Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Локальная модель · Qwen 1.5B", color = MainText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Text(if (modelReady) "Файл модели загружен. Движок llama.cpp будет следующим этапом." else "Загрузка около 1,1 ГБ. Лучше использовать Wi-Fi и освободить не менее 2 ГБ памяти.", color = Muted, fontSize = 11.sp)
+                        Text(if (modelReady) "Модель загружена. Локальный движок готов к запуску." else "Загрузка около 1,1 ГБ. Лучше использовать Wi-Fi и освободить не менее 2 ГБ памяти.", color = Muted, fontSize = 11.sp)
                         if (modelDownloading && modelProgress != null) {
                             LinearProgressIndicator(progress = { (modelProgress ?: 0) / 100f }, modifier = Modifier.fillMaxWidth())
                             Text("Загрузка: " + modelProgress + "%", color = Muted, fontSize = 11.sp)
@@ -141,7 +141,7 @@ private fun OpenStudioApp() {
                             messages.add(ChatMessage(prompt, true)); draft = ""; error = null; busy = true
                             scope.launch {
                                 try {
-                                    val backend: AiBackend = if (mode == AiMode.ONLINE) OpenAiCompatibleBackend(endpoint, apiKey, model) else LocalBackend()
+                                    val backend: AiBackend = if (mode == AiMode.ONLINE) OpenAiCompatibleBackend(endpoint, apiKey, model) else LocalBackend(context)
                                     val answer = backend.reply(messages.toList())
                                     messages.add(ChatMessage(answer, false))
                                 } catch (e: Exception) {
@@ -152,7 +152,7 @@ private fun OpenStudioApp() {
                     }) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = if (draft.isNotBlank() && !busy) Accent else Muted) }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(if (mode == AiMode.ONLINE) "ONLINE · совместимый API" else "LOCAL · подготовка локального движка", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text(if (mode == AiMode.ONLINE) "ONLINE · совместимый API" else "LOCAL · llama.cpp на устройстве", color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
         }
     }
